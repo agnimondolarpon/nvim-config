@@ -1,21 +1,65 @@
+<div align="center">
+
 # nvim-config
 
-A fast, stable and modular **Neovim 0.11+** configuration for **Termux (Android)** and **Linux**.
-Tokyo Night theme, LSP for 11 languages, Google-style C/C++ formatting, file explorer with
-VS Code style icons, fuzzy finder, git integration and a safe one-command installer.
+**A fast, stable and modular Neovim 0.11+ setup for Termux (Android) and every major Linux distro.**
+
+Tokyo Night · LSP for 11 languages · Google-style C/C++ formatting · fuzzy finder · git signs ·
+one-command installer
+
+[![CI](https://github.com/agnimondolarpon/nvim-config/actions/workflows/ci.yml/badge.svg)](https://github.com/agnimondolarpon/nvim-config/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![Neovim](https://img.shields.io/badge/Neovim-0.11%2B-57A143?logo=neovim&logoColor=white)
+![Platforms](https://img.shields.io/badge/platform-Termux%20%7C%20Linux-blue)
+![Lua](https://img.shields.io/badge/made%20with-Lua-2C2D72?logo=lua&logoColor=white)
+
+</div>
 
 > Built for working on a phone: touch-keyboard friendly, light on memory, and nothing breaks
 > when an optional tool is missing.
 
+## Contents
+
+- [Quick start](#quick-start)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [First start](#first-start)
+- [Key bindings](#key-bindings)
+- [Commands](#commands)
+- [Languages](#languages)
+- [Project layout](#project-layout)
+- [Customize](#customize)
+- [Updating](#updating)
+- [Platform notes](#platform-notes)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Uninstall](#uninstall)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [License](#license)
+
+## Quick start
+
+```sh
+git clone https://github.com/agnimondolarpon/nvim-config.git
+cd nvim-config
+bash install.sh
+```
+
+Then open `nvim`, wait for the plugins to finish, and run `:checkhealth`.
+
+On Termux, get `git` first with `pkg install git`.
+
 ## Features
 
-- **Modular** - one small file per concern (`lua/config`) and per plugin (`lua/plugins`).
+- **Modular** - one small file per concern (`lua/config`) and one per plugin (`lua/plugins`).
 - **Safe by design** - a broken module or a missing tool is reported, never fatal.
 - **LSP** for C/C++, Python, JavaScript/TypeScript, HTML, CSS, JSON, Lua, Bash, YAML, Go and
   Rust. A server is enabled only when its program is installed (`:LspServers` shows the status).
-- **Formatting** with [conform.nvim](https://github.com/stevearc/conform.nvim), on save:
-  C and C++ share the **Google C++ style** (clang-format), plus Python, web, Lua, shell,
-  Go and Rust.
+- **Formatting on save** with [conform.nvim](https://github.com/stevearc/conform.nvim). C and
+  C++ share the **Google C++ style** (clang-format); Python, web, Lua, shell, Go and Rust are
+  covered too.
 - **Completion** ([nvim-cmp](https://github.com/hrsh7th/nvim-cmp)), **file explorer**
   ([nvim-tree](https://github.com/nvim-tree/nvim-tree.lua)) with per-language icons,
   **fuzzy finder** ([telescope](https://github.com/nvim-telescope/telescope.nvim)),
@@ -24,6 +68,8 @@ VS Code style icons, fuzzy finder, git integration and a safe one-command instal
   combinations on a touch keyboard never start typing (`:InsertGuard` turns it off).
 - **Run files with `<F5>`** - C, C++, Python, JS/TS, Lua, Shell, Go, Rust, Java, Ruby, PHP, Perl.
 - **Crash-safe** - swap files stay on, so work survives when Android kills Termux.
+- **A resilient installer** - works on Termux and most Linux distros, skips what fails, never
+  deletes your old config, and is safe to run again.
 
 ## Requirements
 
@@ -31,65 +77,103 @@ VS Code style icons, fuzzy finder, git integration and a safe one-command instal
 |------|-----|
 | Neovim **0.11 or newer** | the config uses the built-in LSP API |
 | `git` | plugin manager |
-| `curl`, `tar`, `unzip` | downloads |
+| `curl` (or `wget`), `tar`, `unzip` | downloads |
 | C compiler (`clang`) | treesitter parsers, running C/C++ with `<F5>` |
 | `ripgrep`, `fd` | Telescope search |
 | A [Nerd Font](https://www.nerdfonts.com/) | file icons |
 
-`install.sh` installs all of these and more (see below).
+You do not need to install these by hand. `install.sh` does it.
 
-## Install
+## Installation
+
+### Automatic (recommended)
 
 ```sh
 git clone https://github.com/agnimondolarpon/nvim-config.git
 cd nvim-config
-./install.sh
+bash install.sh
 ```
 
-The installer works on **Termux** and on **Debian/Ubuntu (apt), Fedora (dnf), Arch (pacman)
-and openSUSE (zypper)**. It:
+`bash install.sh`, `./install.sh`, `zsh install.sh` and `sh install.sh` all work: the script
+restarts itself under bash when needed. If `./install.sh` says *permission denied*, run
+`chmod +x install.sh` first, or just use `bash install.sh`.
 
-1. installs the packages (one by one - an unknown package is skipped, not fatal),
-2. makes sure Neovim is new enough (downloads the official build on Linux if needed),
-3. installs language servers and prettier through npm,
-4. installs a Nerd Font (Termux: `~/.termux/font.ttf`),
-5. links the repository to `~/.config/nvim` (**an existing config is backed up** to
-   `~/.config/nvim.bak.<date>`),
-6. downloads all plugins.
+**Supported systems**
 
-Useful options:
+| System | Package manager |
+|--------|-----------------|
+| Termux (Android) | `pkg` |
+| Debian, Ubuntu, Mint, Pop!_OS, Kali, WSL | `apt` |
+| Fedora, RHEL family | `dnf` |
+| Arch, Manjaro, EndeavourOS | `pacman` |
+| openSUSE | `zypper` |
+| Alpine | `apk` |
+| Void | `xbps` |
+| Anything else | the user-level steps still run (Neovim, npm tools, tree-sitter, font, config, plugins) |
+
+**What the installer does**
+
+1. Installs the system packages one by one. An unknown package is skipped, not fatal, and
+   packages you already have are not reinstalled.
+2. Makes sure Neovim is new enough. On Linux it downloads the official build into
+   `~/.local/opt` if your distro ships an older one, then checks that it actually runs.
+3. Installs language servers and prettier through npm (into `~/.local` on Linux, so no `sudo`).
+4. Gets the tree-sitter CLI and stylua when your distro does not package them.
+5. Installs JetBrainsMono Nerd Font (Termux: `~/.termux/font.ttf`).
+6. Links the repository to `~/.config/nvim`. **An existing config is backed up** to
+   `~/.config/nvim.bak.<date>`, never deleted.
+7. Downloads all plugins.
+
+It also handles the usual traps for you:
+
+- No `/tmp` (Termux): a working temporary directory is found automatically.
+- Debian and Ubuntu name the finder `fdfind`: it is linked as `fd`.
+- `~/.local/bin` missing from `PATH`: the installer offers to add it to your shell profile
+  (bash, zsh or fish).
+- No root or `sudo`: system packages are skipped, everything user-level still installs.
+- No internet, low disk space or an old Node.js: you get a clear warning instead of a crash.
+- A failed step never stops the others. A summary at the end lists what needs attention.
+
+**Options**
 
 ```text
 ./install.sh --dry-run    show what would happen, change nothing
 ./install.sh --yes        no questions
 ./install.sh --extra      also install Go, Rust and Java toolchains
+./install.sh --copy       copy the config instead of linking it
 ./install.sh --no-font    skip the font
 ./install.sh --no-npm     skip language servers installed with npm
 ./install.sh --no-deps    skip system packages
+./install.sh --no-path    do not edit your shell profile
 ./install.sh --uninstall  remove the link and restore your old config
 ```
 
-Because the config is **linked**, `git pull` inside the repository updates it.
+Because the config is **linked**, `git pull` inside the repository updates it. Keep the folder
+where it is. If you want to delete it afterwards, install with `--copy`.
 
-### Manual install
+### Manual
 
 ```sh
-git clone https://github.com/YOUR_USERNAME/nvim-config.git ~/.config/nvim
+git clone https://github.com/agnimondolarpon/nvim-config.git ~/.config/nvim
 nvim
 ```
 
-### First start
+You then install Neovim 0.11+, the tools from [Requirements](#requirements) and the language
+servers you need yourself.
+
+## First start
 
 1. Wait while the plugins download.
 2. `:checkhealth` - look for problems.
 3. `:LspServers` - see which language servers are active.
-4. `:TSInstallMine` - compile the treesitter parsers (needs `tree-sitter` CLI >= 0.26.1;
-   takes a few minutes on a phone).
-5. Commit the generated `lazy-lock.json` (see [Updating](#updating-plugins)).
+4. `:TSInstallMine` - compile the treesitter parsers (needs the `tree-sitter` CLI 0.26.1 or
+   newer; takes a few minutes on a phone).
+5. Commit the generated `lazy-lock.json` if you changed plugins (see [Updating](#updating)).
 
 ## Key bindings
 
-`<leader>` is the **Space** key.
+`<leader>` is the **Space** key. Press it and wait a moment: **which-key** lists everything
+that is available.
 
 ### General
 
@@ -105,6 +189,8 @@ nvim
 | `<Esc>` | Clear search highlight |
 | `<C-h/j/k/l>` | Move between windows |
 | `J` / `K` (visual) | Move selected lines down / up |
+| `<C-u>` | Half page up, cursor stays centered |
+| `n` / `N` | Next / previous match, cursor stays centered |
 | `<F5>` | Run the current file |
 | `<Esc>` (terminal) | Leave terminal mode |
 
@@ -172,8 +258,6 @@ Completion (insert mode): `<Tab>`/`<S-Tab>` or `<C-n>`/`<C-p>` select, `<CR>` co
 | `<leader>sl` | Restore the last session |
 | `<leader>sd` | Do not save this session |
 
-Press `<leader>` and wait a moment: **which-key** lists everything that is available.
-
 ## Commands
 
 | Command | Action |
@@ -200,6 +284,9 @@ Press `<leader>` and wait a moment: **which-key** lists everything that is avail
 | Go | gopls | gofmt | go run | tabs |
 | Rust | rust-analyzer | rustfmt | rustc | 4 |
 | Java / Ruby / PHP / Perl | - | - | yes | - |
+
+A formatter or server that is not installed is skipped silently. Install it and it starts
+working, no config change needed.
 
 ### Google C++ style for C and C++
 
@@ -231,6 +318,8 @@ nvim-config/
 │   │   ├── lsp.lua          language servers and LSP keys
 │   │   └── run.lua          <F5> runner
 │   └── plugins/             one file per plugin (loaded by lazy.nvim)
+├── lazy-lock.json           pinned plugin versions
+├── .github/workflows/       CI (installer syntax check and dry run)
 ├── .editorconfig
 ├── .stylua.toml
 ├── CHANGELOG.md
@@ -239,14 +328,28 @@ nvim-config/
 
 ## Customize
 
-- **Add a language server:** add `name = "program"` to the `servers` table in
-  `lua/config/lsp.lua`.
-- **Add a formatter:** add the filetype to `formatters_by_ft` in `lua/plugins/formatting.lua`.
-- **Add a plugin:** create `lua/plugins/<name>.lua` that returns a lazy.nvim spec.
-- **Change indentation:** edit `lua/config/autocmds.lua`.
-- **Run another language with `<F5>`:** add an entry to `runners` in `lua/config/run.lua`.
+| I want to... | Edit |
+|--------------|------|
+| Add a language server | add `name = "program"` to the `servers` table in `lua/config/lsp.lua` |
+| Add a formatter | add the filetype to `formatters_by_ft` in `lua/plugins/formatting.lua` |
+| Add a plugin | create `lua/plugins/<name>.lua` that returns a lazy.nvim spec |
+| Change indentation | `lua/config/autocmds.lua` |
+| Run another language with `<F5>` | add an entry to `runners` in `lua/config/run.lua` |
+| Change or remove a keymap | `lua/config/keymaps.lua` |
+| Slow down or speed up `<leader>` keys | `timeoutlen` in `lua/config/options.lua` (default 400) |
+| Switch the color scheme | `lua/plugins/colorscheme.lua` |
 
-## Updating plugins
+Format Lua files with `stylua .` (settings in `.stylua.toml`).
+
+## Updating
+
+**The config itself**
+
+```sh
+cd ~/nvim-config && git pull
+```
+
+**Plugins**
 
 ```vim
 :Lazy update     " update everything
@@ -256,7 +359,11 @@ nvim-config/
 `lazy-lock.json` pins every plugin to an exact commit. Commit it, and run `:Lazy restore`
 if an update ever breaks something.
 
-## Termux notes
+**Tools**: run `bash install.sh` again. It skips what is installed and updates the rest.
+
+## Platform notes
+
+### Termux
 
 - **Icons show as boxes:** the terminal needs a Nerd Font. `install.sh` installs one; restart
   Termux afterwards. Manual way: copy a `*NerdFont*-Regular.ttf` to `~/.termux/font.ttf`
@@ -266,10 +373,24 @@ if an update ever breaks something.
   Everything else still works without it (regex highlighting).
 - **Termux was killed and you lost your place:** open the file again and choose **R**ecover
   at the swap file prompt, then restore your files with `<leader>sl`.
-- **`<leader>` keys feel too fast:** raise `timeoutlen` in `lua/config/options.lua`
-  (for example `700`).
+- **Downloads fail or are very slow:** run `termux-change-repo` and pick another mirror.
 - **Mason is not used:** most of its downloads are built for glibc and do not run on Termux.
   Install tools with `pkg` or `npm` instead (the installer does it for you).
+
+### Linux
+
+- **`nvim: command not found` after install:** open a new terminal, or run
+  `export PATH="$HOME/.local/bin:$PATH"`. The installer offers to make this permanent.
+- **Old Neovim in the distro repo** (common on Ubuntu LTS and Debian): the installer downloads
+  the official build to `~/.local/opt` and links it as `~/.local/bin/nvim`.
+- **Alpine (musl):** official Neovim binaries do not run on musl. Use the `neovim` package
+  from the Alpine repositories (edge/community if the stable one is too old).
+- **WSL:** install the Nerd Font on Windows and select it in Windows Terminal. The installer
+  skips the font inside WSL.
+- **SSH / headless server:** the font belongs on the machine you connect from, so the
+  installer skips it there.
+- **Read-only or immutable systems** (Silverblue, SteamOS, NixOS): system packages cannot be
+  installed. Use `--no-deps` and provide the tools through the system's own mechanism.
 
 ## Troubleshooting
 
@@ -280,15 +401,84 @@ if an update ever breaks something.
 | No completion or hover for a language | `:LspServers`, install the missing server |
 | Format on save does nothing | `:ConformInfo`, install the formatter |
 | Want to start fresh | `rm -rf ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim` |
+| `./install.sh: permission denied` | `chmod +x install.sh`, or `bash install.sh` |
+| `bad interpreter` or `\r: command not found` | Windows line endings: `sed -i 's/\r$//' install.sh` |
+| Installer prints `needs attention: ...` | fix the cause (usually network or disk space) and run it again; it is safe to repeat |
+| `cannot reach github.com` | check your connection or proxy; plugins, Neovim and the font all come from GitHub |
+| Plugins did not download | open `nvim` and run `:Lazy sync` |
+| `:TSInstallMine` refuses to run | `tree-sitter --version` must be 0.26.1 or newer; run `bash install.sh` again |
+| Check a modified `install.sh` | `bash -n install.sh && echo OK` |
+
+## FAQ
+
+**Will it overwrite my current Neovim config?**
+No. An existing `~/.config/nvim` is moved to `~/.config/nvim.bak.<date>`. `--uninstall`
+restores the newest backup.
+
+**Can I run the installer more than once?**
+Yes. Installed packages are skipped and an already-linked config is left alone.
+
+**Why can I not press `a` or `o` to start typing?**
+That is the insert guard, made for touch keyboards. Use `i`, or run `:InsertGuard` to turn it
+off for the session. To disable it for good, remove its line from `lua/config/init.lua`.
+
+**Why does a language have no completion?**
+Its server is not installed. `:LspServers` lists what is missing.
+
+**Does it need a Nerd Font?**
+Only for icons. Without one you will see boxes, but everything else works.
+
+**Can I use it without the installer?**
+Yes, see [Manual](#manual).
+
+**Does it work on macOS?**
+Not officially: the installer supports Termux and Linux. The config itself is plain Lua and
+should work wherever Neovim 0.11+ runs.
 
 ## Uninstall
 
 ```sh
-./install.sh --uninstall
+bash install.sh --uninstall
 ```
 
-removes the link and restores the newest backup of your previous config.
+removes the link and restores the newest backup of your previous config. Plugins and caches
+are kept; the command prints how to remove them too.
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening one:
+
+```sh
+bash -n install.sh                          # syntax check
+./install.sh --dry-run --yes --no-font      # what CI runs
+stylua --check .                            # Lua formatting
+```
+
+GitHub Actions runs the installer checks on every push and pull request. Keep the installer
+executable in git: `git update-index --chmod=+x install.sh`.
+
+## Credits
+
+Built on the work of these projects:
+[lazy.nvim](https://github.com/folke/lazy.nvim),
+[tokyonight.nvim](https://github.com/folke/tokyonight.nvim),
+[nvim-lspconfig](https://github.com/neovim/nvim-lspconfig),
+[nvim-cmp](https://github.com/hrsh7th/nvim-cmp),
+[nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter),
+[telescope.nvim](https://github.com/nvim-telescope/telescope.nvim),
+[nvim-tree.lua](https://github.com/nvim-tree/nvim-tree.lua),
+[conform.nvim](https://github.com/stevearc/conform.nvim),
+[gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim),
+[which-key.nvim](https://github.com/folke/which-key.nvim),
+[persistence.nvim](https://github.com/folke/persistence.nvim),
+[nvim-autopairs](https://github.com/windwp/nvim-autopairs),
+[indent-blankline.nvim](https://github.com/lukas-reineke/indent-blankline.nvim),
+[nvim-web-devicons](https://github.com/nvim-tree/nvim-web-devicons) and
+[JetBrains Mono](https://www.jetbrains.com/lp/mono/) via
+[Nerd Fonts](https://www.nerdfonts.com/).
 
 ## License
 
 [MIT](LICENSE)
+
+
