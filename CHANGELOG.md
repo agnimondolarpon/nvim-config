@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-12-09
+
+### Added
+- Installer support for Alpine (apk) and Void (xbps), plus doas as a sudo alternative.
+- `--copy` and `--no-path` options.
+- tree-sitter CLI and stylua fallback downloads for distros that do not package them.
+- Automatic `fdfind` -> `fd` link, optional PATH setup for bash, zsh and fish.
+- Preflight checks for disk space and network access.
+
+### Fixed
+- Installer failed on Termux because `/tmp` was hardcoded.
+- Installer moved the repository into a backup when it already lived at `~/.config/nvim`.
+- A failing optional step (font, Neovim download, plugins) no longer aborts the whole install.
+
 ## [1.0.0] - 2026-11-02
 
 ### Added
